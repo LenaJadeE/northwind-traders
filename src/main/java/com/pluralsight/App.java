@@ -17,19 +17,36 @@ public class App {
 
         Scanner scanner = new Scanner(System.in);
 
-        displayCategories(dateSource);
+        while(true) {
+            System.out.println("\nWhat do you want to do?");
+            System.out.println("  1) Display all products");
+            System.out.println("  2) Display all customers");
+            System.out.println("  3) Display all categories");
+            System.out.println("  0) Exit");
+            System.out.print("Select an option: ");
+            String choice = scanner.nextLine().trim();
 
-        System.out.print("\nEnter a category id: ");
-        String input = scanner.nextLine().trim();
-
-        int categoryId;
-        try {
-            categoryId = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a category id number, like 1.");
-            return;
+            switch (choice) {
+                case "1" -> displayAllProducts(dateSource);
+                case "2" -> displayAllCustomers(dateSource);
+                case "3" -> {
+                    displayCategories(dateSource);
+                    System.out.print("\nEnter a category id: ");
+                    String input = scanner.nextLine().trim();
+                    try {
+                        int categoryId = Integer.parseInt(input);
+                        displayProductsInCategory(dateSource, categoryId);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a category id number, like 1.");
+                    }
+                }
+                case "0" -> {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+                default -> System.out.println("Please choose 1, 2, 3, or 0.");
+            }
         }
-        displayProductsInCategory(dateSource, categoryId);
     }
 
     private static void displayAllProducts(BasicDataSource dateSource) {
@@ -49,6 +66,33 @@ public class App {
             e.printStackTrace();
         }
     }
+
+    private static void displayAllCustomers(BasicDataSource dateSource) {
+        String sql = "SELECT ContactName, CompanyName, City, Country, Phone " +
+                "FROM customers ORDER BY Country";
+
+        try (Connection connection = dateSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet results = statement.executeQuery()) {
+
+            System.out.printf("%n%-25s %-36s %-15s %-12s %-15s%n",
+                    "Contact", "Company", "City", "Country", "Phone");
+            System.out.println("------------------------- ------------------------------------ " +
+                    "--------------- ------------ ---------------");
+            while (results.next()) {
+                System.out.printf("%-25s %-36s %-15s %-12s %-15s%n",
+                        results.getString("ContactName"),
+                        results.getString("CompanyName"),
+                        results.getString("City"),
+                        results.getString("Country"),
+                        results.getString("Phone"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 
     private static void displayCategories(BasicDataSource dateSource) {
         String sql = "SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryID";
