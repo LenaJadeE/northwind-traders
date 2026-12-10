@@ -32,6 +32,24 @@ public class App {
         displayProductsInCategory(dateSource, categoryId);
     }
 
+    private static void displayAllProducts(BasicDataSource dateSource) {
+        String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock " +
+                "FROM products ORDER BY ProductID";
+
+        try (Connection connection = dateSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet results = statement.executeQuery()) {
+
+            printProductHeader();
+            while (results.next()) {
+                printProductRow(results);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     private static void displayCategories(BasicDataSource dateSource) {
         String sql = "SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryID";
 
@@ -83,5 +101,13 @@ public class App {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    private static void printProductHeader() {
+
+    }
+
+    private static void printProductRow(ResultSet results) {
+
     }
 }
