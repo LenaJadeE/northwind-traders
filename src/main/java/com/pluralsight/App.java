@@ -148,10 +148,15 @@ public class App {
     }
 
     private static void printProductHeader() {
-
+        System.out.printf("%n%-4s %-35s %8s %6s%n", "Id", "Name", "Price", "Stock");
+        System.out.println("---- ----------------------------------- -------- ------");
     }
 
-    private static void printProductRow(ResultSet results) {
-
+    private static void printProductRow(ResultSet results) throws SQLException  {
+        System.out.printf("%-4d %-35s %8.2f %6d%n",
+                results.getInt("ProductID"),
+                results.getString("ProductName"),
+                results.getDouble("UnitPrice"),
+                results.getInt("UnitsInStock"));
     }
 }
