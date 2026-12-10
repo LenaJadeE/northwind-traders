@@ -2,10 +2,7 @@ package com.pluralsight;
 
 import org.apache.commons.dbcp2.BasicDataSource;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.Scanner;
 
 public class App {
     public static void main(String[] args) {
@@ -14,17 +11,24 @@ public class App {
         dateSource.setUsername("root");
         dateSource.setPassword(System.getenv("DB_PASSWORD"));
 
-        String sql = "SELECT ProductName FROM products";
+        Scanner scanner = new Scanner(System.in);
 
-        try (Connection connection = dateSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet result = statement.executeQuery()){
+        displayCategories(dateSource);
 
-            while (result.next()) {
-                System.out.println(result.getString("ProductName"));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        System.out.print("\nEnter a category id: ");
+        String input = scanner.nextLine().trim();
+
+        int categoryId;
+        try {
+            categoryId = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a category id number, like 1.");
+            return;
         }
+
+    }
+
+    private static void displayCategories(BasicDataSource dateSource) {
+        String sql = "SELECT ProductName FROM products";
     }
 }
