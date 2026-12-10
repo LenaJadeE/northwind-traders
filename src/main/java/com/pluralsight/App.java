@@ -10,10 +10,10 @@ import java.util.Scanner;
 
 public class App {
     public static void main(String[] args) {
-        BasicDataSource dateSource = new BasicDataSource();
-        dateSource.setUrl("jdbc:mysql://localhost:3306/northwind");
-        dateSource.setUsername("root");
-        dateSource.setPassword(System.getenv("DB_PASSWORD"));
+        BasicDataSource dataSource = new BasicDataSource();
+        dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
+        dataSource.setUsername("root");
+        dataSource.setPassword(System.getenv("DB_PASSWORD"));
 
         Scanner scanner = new Scanner(System.in);
 
@@ -27,15 +27,15 @@ public class App {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> displayAllProducts(dateSource);
-                case "2" -> displayAllCustomers(dateSource);
+                case "1" -> displayAllProducts(dataSource);
+                case "2" -> displayAllCustomers(dataSource);
                 case "3" -> {
-                    displayCategories(dateSource);
+                    displayCategories(dataSource);
                     System.out.print("\nEnter a category id: ");
                     String input = scanner.nextLine().trim();
                     try {
                         int categoryId = Integer.parseInt(input);
-                        displayProductsInCategory(dateSource, categoryId);
+                        displayProductsInCategory(dataSource, categoryId);
                     } catch (NumberFormatException e) {
                         System.out.println("Please enter a category id number, like 1.");
                     }
@@ -49,11 +49,11 @@ public class App {
         }
     }
 
-    private static void displayAllProducts(BasicDataSource dateSource) {
+    private static void displayAllProducts(BasicDataSource dataSource) {
         String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock " +
                 "FROM products ORDER BY ProductID";
 
-        try (Connection connection = dateSource.getConnection();
+        try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet results = statement.executeQuery()) {
 
@@ -67,11 +67,11 @@ public class App {
         }
     }
 
-    private static void displayAllCustomers(BasicDataSource dateSource) {
+    private static void displayAllCustomers(BasicDataSource dataSource) {
         String sql = "SELECT ContactName, CompanyName, City, Country, Phone " +
                 "FROM customers ORDER BY Country";
 
-        try (Connection connection = dateSource.getConnection();
+        try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet results = statement.executeQuery()) {
 
@@ -94,10 +94,10 @@ public class App {
     }
 
 
-    private static void displayCategories(BasicDataSource dateSource) {
+    private static void displayCategories(BasicDataSource dataSource) {
         String sql = "SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryID";
 
-        try (Connection connection = dateSource.getConnection();
+        try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet results = statement.executeQuery()) {
 
@@ -114,29 +114,24 @@ public class App {
         }
     }
 
-    public static void displayProductsInCategory(BasicDataSource dateSource, int categoryId) {
+    public static void displayProductsInCategory(BasicDataSource dataSource, int categoryId) {
         String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock " +
                 "FROM products " +
                 "WHERE CategoryID = ? " +
                 "ORDER BY ProductID";
 
-        try (Connection connection = dateSource.getConnection();
+        try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, categoryId);
 
             try (ResultSet results = statement.executeQuery()) {
-                System.out.printf("%n%-4s %-35s %8s %6s%n", "Id", "Name", "Price", "Stock");
-                System.out.println("---- ----------------------------------- -------- ------");
+                printProductHeader();
 
                 boolean found = false;
                 while (results.next()) {
                     found = true;
-                    System.out.printf("%-4d %-35s %8.2f %6d%n",
-                            results.getInt("ProductID"),
-                            results.getString("ProductName"),
-                            results.getDouble("UnitPrice"),
-                            results.getInt("UnitsInStock"));
+                    printProductRow(results);
                 }
                 if (!found) {
                     System.out.println("No products found for category " + categoryId + ".");
@@ -156,7 +151,7 @@ public class App {
         System.out.printf("%-4d %-35s %8.2f %6d%n",
                 results.getInt("ProductID"),
                 results.getString("ProductName"),
-                results.getDouble("UnitPrice"),
+                results.getBigDecimal("UnitPrice"),
                 results.getInt("UnitsInStock"));
     }
 }
