@@ -2,6 +2,10 @@ package com.pluralsight;
 
 import org.apache.commons.dbcp2.BasicDataSource;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class App {
@@ -25,10 +29,59 @@ public class App {
             System.out.println("Please enter a category id number, like 1.");
             return;
         }
-
+        displayProductsInCategory(dateSource, categoryId);
     }
 
     private static void displayCategories(BasicDataSource dateSource) {
-        String sql = "SELECT ProductName FROM products";
+        String sql = "SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryID";
+
+        try (Connection connection = dateSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet results = statement.executeQuery()) {
+
+            System.out.printf("%-4s %-20s%n", "Id", "Category");
+            System.out.println("---- --------------------");
+            while (results.next()) {
+                System.out.printf("%-4d %-20s%n",
+                        results.getInt("CategoryID"),
+                        results.getString("CategoryName"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void displayProductsInCategory(BasicDataSource dateSource, int categoryId) {
+        String sql = "SELECT ProductID, ProductName, UnitPrice, UnitsInStock " +
+                "FROM products " +
+                "WHERE CategoryID = ? " +
+                "ORDER BY ProductID";
+
+        try (Connection connection = dateSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, categoryId);
+
+            try (ResultSet results = statement.executeQuery()) {
+                System.out.printf("%n%-4s %-35s %8s %6s%n", "Id", "Name", "Price", "Stock");
+                System.out.println("---- ----------------------------------- -------- ------");
+
+                boolean found = false;
+                while (results.next()) {
+                    found = true;
+                    System.out.printf("%-4d %-35s %8.2f %6d%n",
+                            results.getInt("ProductID"),
+                            results.getString("ProductName"),
+                            results.getDouble("UnitPrice"),
+                            results.getInt("UnitsInStock"));
+                }
+                if (!found) {
+                    System.out.println("No products found for category " + categoryId + ".");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
